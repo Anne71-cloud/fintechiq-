@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FintechIQ — Cross-Border FP&A Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.0/umd/Recharts.js"></script>
+<style>
+  :root {
+    --ink: #0B1426;
+    --ink-2: #142036;
+    --ink-3: #1E2D47;
+    --parchment: #F5F0E6;
+    --parchment-2: #ECE4D3;
+    --bone: #FAF6EE;
+    --coral: #E7553A;
+    --coral-soft: #F2A38F;
+    --gold: #C9A961;
+    --sage: #7A9070;
+    --slate: #6B7A91;
+    --slate-soft: #A8B2C4;
+    --line: rgba(11, 20, 38, 0.12);
+    --line-soft: rgba(11, 20, 38, 0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--parchment); color: var(--ink); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  .serif { font-family: 'Fraunces', serif; font-optical-sizing: auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* === Layout === */
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+  }
+  .sidebar {
+    background: var(--ink);
+    color: var(--parchment);
+    padding: 32px 24px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid var(--ink-3);
+  }
+  .main {
+    padding: 0;
+    background: var(--parchment);
+    min-height: 100vh;
+  }
+
+  /* === Sidebar === */
+  .brand {
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--ink-3);
+  }
+  .brand-mark {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .brand-mark .accent { color: var(--coral); font-style: italic; }
+  .brand-tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--slate-soft);
+    font-weight: 500;
+  }
+  .nav-section {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--slate);
+    margin: 24px 0 12px;
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    margin-bottom: 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--slate-soft);
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover {
+    background: var(--ink-2);
+    color: var(--parchment);
+  }
+  .nav-item.active {
+    background: var(--ink-2);
+    color: var(--parchment);
+    border-color: var(--ink-3);
+  }
+  .nav-item.active .nav-num { color: var(--coral); }
+  .nav-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate);
+    width: 24px;
+  }
+  .sidebar-footer {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ink-3);
+    font-size: 12px;
+    color: var(--slate-soft);
+    line-height: 1.7;
+  }
+  .sidebar-footer .author {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    color: var(--parchment);
+    margin-bottom: 4px;
+  }
+
+  /* === Main Header === */
+  .hero {
+    padding: 64px 64px 48px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bone);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(231,85,58,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--coral);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 56px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+    max-width: 900px;
+  }
+  .hero h1 em { font-style: italic; color: var(--coral); }
+  .hero p {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink-3);
+    max-width: 720px;
+    font-weight: 400;
+  }
+  .hero-meta {
+    margin-top: 32px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-meta-item {
+    border-left: 2px solid var(--coral);
+    padding-left: 14px;
+  }
+  .hero-meta-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--slate);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .hero-meta-value {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* === Section === */
+  .section {
+    padding: 48px 64px 64px;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--coral);
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+  .section h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .section-desc {
+    color: var(--slate);
+    font-size: 14px;
+    max-width: 480px;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* === KPI Grid === */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-bottom: 32px;
+  }
+  .kpi {
+    background: var(--bone);
+    padding: 24px;
+    position: relative;
+  }
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--slate);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .kpi-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-delta.up { color: var(--sage); }
+  .kpi-delta.down { color: var(--coral); }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--slate);
+    margin-top: 4px;
+  }
+
+  /* === Cards === */
+  .card {
+    background: var(--bone);
+    border: 1px solid var(--line);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--slate);
+    margin-bottom: 24px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  /* === Tabs === */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--slate);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active {
+    color: var(--ink);
+    border-color: var(--coral);
+  }
+
+  /* === Tables === */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--slate);
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+    background: var(--parchment-2);
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--line-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  tr:hover td { background: var(--parchment-2); }
+  td.num, th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  td.entity { font-weight: 500; }
+
+  /* === Badges === */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: 1px solid;
+  }
+  .badge.green { color: var(--sage); border-color: var(--sage); background: rgba(122,144,112,0.08); }
+  .badge.amber { color: #B07A26; border-color: #B07A26; background: rgba(176,122,38,0.08); }
+  .badge.red { color: var(--coral); border-color: var(--coral); background: rgba(231,85,58,0.08); }
+  .badge.slate { color: var(--slate); border-color: var(--slate); background: rgba(107,122,145,0.08); }
+
+  /* === Sliders / Inputs === */
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .control-row:last-child { border-bottom: none; }
+  .control-label {
+    font-size: 13px;
+    color: var(--ink-3);
+    flex: 1;
+    font-weight: 500;
+  }
+  .control-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--coral);
+    min-width: 80px;
+    text-align: right;
+    font-weight: 500;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 180px;
+    height: 2px;
+    background: var(--line);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--coral);
+    cursor: pointer;
+    border-radius: 50%;
+    border: 2px solid var(--bone);
+    box-shadow: 0 0 0 1px var(--coral);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--coral);
+    cursor: pointer;
+    border-radius: 50%;
+    border: 2px solid var(--bone);
+  }
+  select {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    background: var(--bone);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  /* === Two-col layout === */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+
+  /* === Scenario buttons === */
+  .scenario-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .scenario-btn {
+    flex: 1;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: var(--bone);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .scenario-btn.active {
+    border-color: var(--coral);
+    background: rgba(231,85,58,0.04);
+  }
+  .scenario-btn-label {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .scenario-btn-sub {
+    font-size: 11px;
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* === Variance === */
+  .var-pos { color: var(--sage); font-weight: 600; }
+  .var-neg { color: var(--coral); font-weight: 600; }
+  .var-cell { font-family: 'JetBrains Mono', monospace; }
+
+  /* === Corridor card === */
+  .corridor-card {
+    background: var(--bone);
+    border: 1px solid var(--line);
+    padding: 20px;
+    position: relative;
+  }
+  .corridor-flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .corridor-arrow { color: var(--coral); }
+  .corridor-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .corridor-stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--slate);
+  }
+  .corridor-stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* === Reg lens === */
+  .reg-card {
+    border: 1px solid var(--line);
+    padding: 20px;
+    background: var(--bone);
+    margin-bottom: 12px;
+  }
+  .reg-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .reg-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .reg-jur {
+    font-size: 11px;
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .reg-body {
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+
+  /* === Footer note === */
+  .footer-note {
+    margin: 64px 64px 64px;
+    padding: 32px;
+    background: var(--ink);
+    color: var(--parchment);
+    border-left: 4px solid var(--coral);
+  }
+  .footer-note h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .footer-note p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--slate-soft);
+    max-width: 700px;
+  }
+  .footer-note p + p { margin-top: 12px; }
+
+  /* === Module ID === */
+  .module-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  /* === Responsive trim === */
+  @media (max-width: 1100px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    .hero, .section, .footer-note { padding-left: 32px; padding-right: 32px; }
+    .footer-note { margin-left: 32px; margin-right: 32px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-2-1, .grid-1-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+const {
+  LineChart, Line, AreaChart, Area, BarChart, Bar, ComposedChart,
+  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ResponsiveContainer, ReferenceLine
+} = Recharts;
+
+// ============================================================
+// DATA — modelled on a cross-border remittance fintech
+// (France SAS / Canada Inc / US LLC / WAEMU subsidiary)
+// ============================================================
+
+const ENTITIES = [
+  { code: 'FR-SAS',  name: 'SAS Paris',        ccy: 'EUR', country: 'France',         hq: true,  fte: 28 },
+  { code: 'CA-INC',  name: 'Inc Montréal',     ccy: 'CAD', country: 'Canada',         hq: false, fte: 11 },
+  { code: 'US-LLC',  name: 'LLC Delaware',     ccy: 'USD', country: 'United States',  hq: false, fte:  6 },
+  { code: 'AF-SA',   name: 'SA Abidjan',       ccy: 'XOF', country: 'Côte d\u2019Ivoire', hq: false, fte: 14 },
+];
+
+const FX = { EUR: 1, USD: 0.93, CAD: 0.68, XOF: 0.00153 }; // → EUR
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// 12-month P&L by entity, in local CCY then translated
+const PL_DATA = MONTHS.map((m, i) => {
+  const seasonality = 1 + 0.08 * Math.sin((i / 12) * Math.PI * 2);
+  const growth = 1 + i * 0.045;
+  return {
+    month: m,
+    'FR-SAS-rev':  Math.round(620_000  * seasonality * growth),
+    'CA-INC-rev':  Math.round(280_000  * seasonality * growth * 1.05),  // CAD
+    'US-LLC-rev':  Math.round(180_000  * seasonality * growth * 1.10),  // USD
+    'AF-SA-rev':   Math.round(110_000_000 * seasonality * growth),      // XOF
+    'FR-SAS-cost': Math.round(560_000  * seasonality * (1 + i*0.02)),
+    'CA-INC-cost': Math.round(240_000  * seasonality * (1 + i*0.025)),
+    'US-LLC-cost': Math.round(170_000  * seasonality * (1 + i*0.03)),
+    'AF-SA-cost':  Math.round( 95_000_000 * seasonality * (1 + i*0.025)),
+  };
+});
+
+// Cash & runway
+const CASH_START = 4_850_000; // EUR consolidated
+
+// Corridors — the heart of the fintech model
+const CORRIDORS = [
+  { id: 'FR-SN', from: 'France',   to: 'Senegal',     ccy_pair: 'EUR/XOF', volume: 8_400_000,  txns: 12_400, take_rate: 0.024, fx_margin: 0.011, cost_per_txn: 1.85, status: 'live'   },
+  { id: 'FR-CI', from: 'France',   to: 'Côte d\u2019Ivoire', ccy_pair: 'EUR/XOF', volume: 6_100_000,  txns:  9_800, take_rate: 0.026, fx_margin: 0.012, cost_per_txn: 1.92, status: 'live'   },
+  { id: 'FR-MA', from: 'France',   to: 'Morocco',     ccy_pair: 'EUR/MAD', volume: 4_700_000,  txns:  7_200, take_rate: 0.022, fx_margin: 0.010, cost_per_txn: 1.74, status: 'live'   },
+  { id: 'CA-HT', from: 'Canada',   to: 'Haiti',       ccy_pair: 'CAD/HTG', volume: 2_900_000,  txns:  5_400, take_rate: 0.029, fx_margin: 0.015, cost_per_txn: 2.10, status: 'live'   },
+  { id: 'US-NG', from: 'US',       to: 'Nigeria',     ccy_pair: 'USD/NGN', volume: 3_600_000,  txns:  6_800, take_rate: 0.031, fx_margin: 0.018, cost_per_txn: 2.05, status: 'live'   },
+  { id: 'US-KE', from: 'US',       to: 'Kenya',       ccy_pair: 'USD/KES', volume: 1_800_000,  txns:  3_100, take_rate: 0.028, fx_margin: 0.014, cost_per_txn: 1.96, status: 'live'   },
+  { id: 'FR-CM', from: 'France',   to: 'Cameroon',    ccy_pair: 'EUR/XAF', volume: 1_200_000,  txns:  2_300, take_rate: 0.027, fx_margin: 0.013, cost_per_txn: 2.01, status: 'pilot'  },
+  { id: 'CA-PH', from: 'Canada',   to: 'Philippines', ccy_pair: 'CAD/PHP', volume:   450_000,  txns:    980, take_rate: 0.025, fx_margin: 0.011, cost_per_txn: 1.88, status: 'pilot'  },
+];
+
+// Cost model — by category and entity
+const COST_CATEGORIES = [
+  { cat: 'Personnel',         'FR-SAS': 285_000, 'CA-INC': 92_000,  'US-LLC': 78_000,  'AF-SA': 28_000_000 },
+  { cat: 'Banking & Card',    'FR-SAS':  72_000, 'CA-INC': 38_000,  'US-LLC': 26_000,  'AF-SA':  9_500_000 },
+  { cat: 'Compliance/KYC',    'FR-SAS':  48_000, 'CA-INC': 22_000,  'US-LLC': 19_000,  'AF-SA':  6_200_000 },
+  { cat: 'Tech & Cloud',      'FR-SAS':  56_000, 'CA-INC': 14_000,  'US-LLC': 12_000,  'AF-SA':  4_100_000 },
+  { cat: 'Marketing',         'FR-SAS':  62_000, 'CA-INC': 31_000,  'US-LLC': 24_000,  'AF-SA':  7_800_000 },
+  { cat: 'Office & G&A',      'FR-SAS':  37_000, 'CA-INC': 18_000,  'US-LLC': 11_000,  'AF-SA':  5_400_000 },
+];
+
+// Daily ops snapshot
+const PAYABLES = [
+  { vendor: 'AWS Europe SARL',           entity: 'FR-SAS', ccy: 'EUR', amount: 18_400, due: '2026-04-30', status: 'scheduled' },
+  { vendor: 'Onfido Ltd',                entity: 'FR-SAS', ccy: 'GBP', amount:  9_200, due: '2026-04-29', status: 'scheduled' },
+  { vendor: 'Stripe Atlas',              entity: 'US-LLC', ccy: 'USD', amount:  2_400, due: '2026-04-28', status: 'pending'   },
+  { vendor: 'Cabinet Mazars',            entity: 'FR-SAS', ccy: 'EUR', amount: 14_700, due: '2026-05-05', status: 'review'    },
+  { vendor: 'Ecobank CI (corr. fees)',   entity: 'AF-SA',  ccy: 'XOF', amount: 4_200_000, due: '2026-04-29', status: 'scheduled' },
+  { vendor: 'Linear Software',           entity: 'FR-SAS', ccy: 'USD', amount:  1_980, due: '2026-04-30', status: 'scheduled' },
+  { vendor: 'Wolters Kluwer (TVA)',      entity: 'FR-SAS', ccy: 'EUR', amount:  3_400, due: '2026-05-12', status: 'pending'   },
+  { vendor: 'KPMG Canada',               entity: 'CA-INC', ccy: 'CAD', amount: 11_500, due: '2026-05-08', status: 'review'    },
+];
+
+const PAYROLL_DEEL = [
+  { entity: 'FR-SAS', ccy: 'EUR', count: 28, gross: 178_400, employer: 78_500, total: 256_900 },
+  { entity: 'CA-INC', ccy: 'CAD', count: 11, gross:  92_300, employer: 18_700, total: 111_000 },
+  { entity: 'US-LLC', ccy: 'USD', count:  6, gross:  68_200, employer: 11_900, total:  80_100 },
+  { entity: 'AF-SA',  ccy: 'XOF', count: 14, gross: 19_800_000, employer: 4_950_000, total: 24_750_000 },
+];
+
+// Regulatory lens
+const REG_ITEMS = [
+  { jur: 'France / EU',  title: 'PSD2 → PSD3 transition',         status: 'monitor',  body: 'Strong Customer Authentication and SCA exemptions remain in force; PSD3 / PSR proposal published Jun 2023. Track scope changes for payment institutions and refund liability shifts. Impact on FR-SAS PI license maintenance.' },
+  { jur: 'France',       title: 'ACPR reporting cadence',          status: 'compliant',body: 'Quarterly prudential states (FINREP-PI) and annual ICAAP. Currently filed via OneGate. Coordinate with cabinet comptable for Q1 close → Apr 30 filing.' },
+  { jur: 'EU',           title: 'AMLD6 + EU AMLA',                  status: 'action',   body: 'Sixth AML Directive transposed; EU AMLA stand-up underway. Revisit transaction monitoring thresholds and PEP screening across all corridors. Budget 24K€ for AMLA readiness in H2.' },
+  { jur: 'Canada',       title: 'FINTRAC MSB renewal',              status: 'compliant',body: 'CA-INC MSB registration current. Large Cash Transaction reports filed monthly. STR cadence within SLA. Next biennial review: Q3 2026.' },
+  { jur: 'United States',title: 'State-by-state MTL footprint',     status: 'monitor',  body: 'US-LLC operating under sponsor bank model; 14 states active via partner. Direct MTL pursuit deferred pending revenue threshold. Re-evaluate at $20M annualized US volume.' },
+  { jur: 'WAEMU',        title: 'BCEAO PSP licensing (CI)',         status: 'action',   body: 'AF-SA operating under EME agreement. BCEAO Instruction 008-05-2015 review pending; align capital and reporting. Local statutory audit due July.' },
+];
+
+// Bank tracker
+const BANKS = [
+  { name: 'BNP Paribas',         entities: ['FR-SAS'],          balance: 1_240_000, ccy: 'EUR', tier: 'primary' },
+  { name: 'Société Générale',    entities: ['FR-SAS'],          balance:   480_000, ccy: 'EUR', tier: 'secondary' },
+  { name: 'RBC',                 entities: ['CA-INC'],          balance:   620_000, ccy: 'CAD', tier: 'primary' },
+  { name: 'Mercury',             entities: ['US-LLC'],          balance:   210_000, ccy: 'USD', tier: 'primary' },
+  { name: 'Ecobank',             entities: ['AF-SA'],           balance: 480_000_000, ccy: 'XOF', tier: 'primary' },
+  { name: 'Wise Business',       entities: ['FR-SAS','CA-INC'], balance:   140_000, ccy: 'EUR', tier: 'fx' },
+];
+
+// ============================================================
+// HELPERS
+// ============================================================
+const fmt = (n, ccy='EUR') => {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  const symbols = { EUR:'€', USD:'$', CAD:'C$', XOF:'CFA', GBP:'£' };
+  const abs = Math.abs(n);
+  let val;
+  if (abs >= 1_000_000) val = (n/1_000_000).toFixed(2) + 'M';
+  else if (abs >= 1_000) val = (n/1_000).toFixed(0) + 'K';
+  else val = n.toFixed(0);
+  return (symbols[ccy] || '') + val;
+};
+const fmtPct = (n, d=1) => (n*100).toFixed(d) + '%';
+const toEUR = (amount, ccy) => amount * (FX[ccy] || 1);
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+const MODULES = [
+  { id: 'overview',  num: '00', label: 'Executive Overview' },
+  { id: 'pl',        num: '01', label: 'Multi-Entity P&L' },
+  { id: 'cash',      num: '02', label: 'Cash Flow & Runway' },
+  { id: 'variance',  num: '03', label: 'Budget vs Actual' },
+  { id: 'corridor',  num: '04', label: 'Corridor Unit Economics' },
+  { id: 'cost',      num: '05', label: 'Cost Model' },
+  { id: 'ops',       num: '06', label: 'Daily Operations' },
+  { id: 'reg',       num: '07', label: 'Regulatory Lens' },
+];
+
+function Sidebar({ active, setActive }) {
+  return (
+    <aside className="sidebar">
+      <div className="brand">
+        <div className="brand-mark">Fintech<span className="accent">IQ</span></div>
+        <div className="brand-tag">Cross-Border FP&A · v1.0</div>
+      </div>
+
+      <div className="nav-section">Modules</div>
+      {MODULES.map(m => (
+        <div
+          key={m.id}
+          className={`nav-item ${active === m.id ? 'active' : ''}`}
+          onClick={() => setActive(m.id)}
+        >
+          <span className="nav-num">{m.num}</span>
+          <span>{m.label}</span>
+        </div>
+      ))}
+
+      <div className="sidebar-footer">
+        <div className="author">Saranne Ndamba</div>
+        Built for the Head of Finance role at a cross-border payments fintech (France ↔ emerging markets).
+        <br/><br/>
+        Built before applying. The work first, the conversation second.
+      </div>
+    </aside>
+  );
+}
+
+// ============================================================
+// MODULE 00 — OVERVIEW
+// ============================================================
+function Overview({ setActive }) {
+  // consolidated MRR last 12m
+  const consolidated = PL_DATA.map(r => ({
+    month: r.month,
+    revenue: Math.round(
+      r['FR-SAS-rev'] +
+      r['CA-INC-rev'] * FX.CAD +
+      r['US-LLC-rev'] * FX.USD +
+      r['AF-SA-rev']  * FX.XOF
+    ),
+    cost: Math.round(
+      r['FR-SAS-cost'] +
+      r['CA-INC-cost'] * FX.CAD +
+      r['US-LLC-cost'] * FX.USD +
+      r['AF-SA-cost']  * FX.XOF
+    ),
+  }));
+
+  const lastM = consolidated[consolidated.length - 1];
+  const prevM = consolidated[consolidated.length - 2];
+  const lastEbitda = lastM.revenue - lastM.cost;
+  const prevEbitda = prevM.revenue - prevM.cost;
+  const ebitdaGrowth = (lastEbitda - prevEbitda) / Math.abs(prevEbitda);
+  const revGrowth = (lastM.revenue - prevM.revenue) / prevM.revenue;
+
+  const totalVolume = CORRIDORS.reduce((s,c) => s + c.volume, 0);
+  const totalTxns = CORRIDORS.reduce((s,c) => s + c.txns, 0);
+
+  return (
+    <>
+      <div className="hero">
+        <div className="hero-eyebrow">Module 00 · Executive Overview</div>
+        <h1>A finance function <em>built for</em> cross-border payments.</h1>
+        <p>
+          FintechIQ is a working FP&A and finance-ops platform modelled on a fintech that moves money between Europe, North America, and emerging markets. Four legal entities, four functional currencies, eight live corridors, and one consolidated view. Every number on the next seven pages is wired to the same model.
+        </p>
+        <div className="hero-meta">
+          <div className="hero-meta-item">
+            <div className="hero-meta-label">Entities</div>
+            <div className="hero-meta-value">4 jurisdictions</div>
+          </div>
+          <div className="hero-meta-item">
+            <div className="hero-meta-label">Corridors</div>
+            <div className="hero-meta-value">8 (6 live · 2 pilot)</div>
+          </div>
+          <div className="hero-meta-item">
+            <div className="hero-meta-label">Functional CCYs</div>
+            <div className="hero-meta-value">EUR · CAD · USD · XOF</div>
+          </div>
+          <div className="hero-meta-item">
+            <div className="hero-meta-label">Reporting cadence</div>
+            <div className="hero-meta-value">Monthly close · daily cash</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-head">
+          <div>
+            <div className="section-eyebrow">// snapshot</div>
+            <h2>Group performance, last 12 months</h2>
+          </div>
+          <div className="section-desc">
+            Consolidated EUR view. Local-currency books are translated at month-end rates and reconciled with the cabinet comptable.
+          </div>
+        </div>
+
+        <div className="kpi-grid">
+          <div className="kpi">
+            <div className="kpi-label">Group Revenue (M)</div>
+            <div className="kpi-value">{fmt(lastM.revenue)}</div>
+            <div className={`kpi-delta ${revGrowth>=0?'up':'down'}`}>
+              {revGrowth>=0?'▲':'▼'} {fmtPct(Math.abs(revGrowth))} MoM
+            </div>
+          </div>
+          <div className="kpi">
+            <div className="kpi-label">EBITDA (M)</div>
+            <div className="kpi-value">{fmt(lastEbitda)}</div>
+            <div className={`kpi-delta ${ebitdaGrowth>=0?'up':'down'}`}>
+              {ebitdaGrowth>=0?'▲':'▼'} {fmtPct(Math.abs(ebitdaGrowth))} MoM
+            </div>
+          </div>
+          <div className="kpi">
+            <div className="kpi-label">Volume processed (M)</div>
+            <div className="kpi-value">{fmt(totalVolume)}</div>
+            <div className="kpi-sub">{totalTxns.toLocaleString()} txns / month</div>
+          </div>
+          <div className="kpi">
+            <div className="kpi-label">Cash position</div>
+            <div className="kpi-value">{fmt(CASH_START)}</div>
+            <div className="kpi-sub">Across 6 banks · 4 CCYs</div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-head">
+            <div>
+              <div className="card-title">Revenue vs cost · group consolidated</div>
+              <div className="card-sub">EUR · all entities translated</div>
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={300}>
+            <ComposedChart data={consolidated}>
+              <CartesianGrid stroke="rgba(11,20,38,0.08)" vertical={false} />
+              <XAxis dataKey="month" stroke="#6B7A91" style={{fontSize:11}} />
+              <YAxis stroke="#6B7A91" style={{fontSize:11}} tickFormatter={(v)=>fmt(v)} />
+              <Tooltip
+                contentStyle={{background:'#0B1426', border:'none', color:'#F5F0E6', fontFamily:'JetBrains Mono', fontSize:12}}
+                formatter={(v)=>fmt(v)}
+              />
+              <Legend wrapperStyle={{fontSize:12}} />
+              <Bar dataKey="cost" name="Cost" fill="#A8B2C4" />
+              <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#E7553A" strokeWidth={2.5} dot={false} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="grid-2">
+          <div className="card">
+            <div className="card-title">Why this shape</div>
+            <div className="card-sub" style={{marginBottom: 16}}>The thesis behind the model</div>
+            <p style={{fontSize:14, lineHeight:1.7, color:'var(--ink-3)'}}>
+              Cross-border fintech finance is not generic SaaS finance. The unit of analysis is the <em>corridor</em>, not the customer. Cost-to-serve is dominated by banking, FX, and compliance — not headcount. And the books live in four currencies before they live in one.
+            </p>
+            <p style={{fontSize:14, lineHeight:1.7, color:'var(--ink-3)', marginTop:12}}>
+              Every module here is built around that reality. The runway model knows about FX. The variance commentary asks why margins moved per corridor. The cost model splits banking and compliance from G&A. That is the difference between a finance person who has done fintech and one who has not.
+            </p>
+          </div>
+          <div className="card">
+            <div className="card-title">What's on the next seven pages</div>
+            <div className="card-sub" style={{marginBottom: 16}}>Each module maps to a JD bullet</div>
+            <div style={{display:'grid', gap: 10}}>
+              {MODULES.slice(1).map(m => (
+                <div key={m.id} onClick={()=>setActive(m.id)} style={{display:'flex', gap:12, padding: '10px 12px', border:'1px solid var(--line)', cursor:'pointer', alignItems:'center'}}>
+                  <span className="mono" style={{fontSize:11, color:'var(--coral)', fontWeight:600}}>{m.num}</span>
+                  <span style={{fontSize:13, fontWeight:500}}>{m.label}</span>
+                  <span style={{marginLeft:'auto', color:'var(--slate)'}}>→</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ============================================================
+// MODULE 01 — MULTI-ENTITY P&L
+// ============================================================
+function PLModule() {
+  const [view, setView] = useState('local'); // local | consolidated
+  const lastIdx = PL_DATA.length - 1;
+  const last = PL_DATA[lastIdx];
+
+  const entityRows = ENTITIES.map(e => {
+    const rev = last[`${e.code}-rev`];
+    const cost = last[`${e.code}-cost`];
+    const ebitda = rev - cost;
+    const margin = ebitda / rev;
+    const revEUR = toEUR(rev, e.ccy);
+    const costEUR = toEUR(cost, e.ccy);
+    const ebitdaEUR = revEUR - costEUR;
+    return { ...e, rev, cost, ebitda, margin, revEUR, costEUR, ebitdaEUR };
+  });
+
+  const totalRevEUR = entityRows.reduce((s,r) => s + r.revEUR, 0);
+  const totalCostEUR = entityRows.reduce((s,r) => s + r.costEUR, 0);
+  const totalEbitdaEUR = totalRevEUR - totalCostEUR;
+
+  const trendData = PL_DATA.map(r => {
+    const rev = ENTITIES.reduce((s,e) => s + toEUR(r[`${e.code}-rev`], e.ccy), 0);
+    const cost = ENTITIES.reduce((s,e) => s + toEUR(r[`${e.code}-cost`], e.ccy), 0);
+    return { month: r.month, revenue: Math.round(rev), ebitda: Math.round(rev - cost) };
+  });
+
+  const entityShare = entityRows.map(r => ({ name: r.name, value: Math.round(r.revEUR) }));
+  const COLORS = ['#0B1426', '#E7553A', '#C9A961', '#7A9070'];
+
+  return (
+    <div className="section">
+      <div className="module-id">// module 01</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// fp&a · core</div>
+          <h2>Multi-entity P&L consolidation</h2>
+        </div>
+        <div className="section-desc">
+          Four entities, four functional currencies, one consolidated view. Local books are kept in CCY of operation; FX translation runs at month-end rates with a reconciliation buffer.
+        </div>
+      </div>
+
+      <div className="tabs">
+        <div className={`tab ${view==='local' ? 'active' : ''}`} onClick={()=>setView('local')}>Local currency</div>
+        <div className={`tab ${view==='consolidated' ? 'active' : ''}`} onClick={()=>setView('consolidated')}>Consolidated EUR</div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div>
+            <div className="card-title">Current month · {MONTHS[lastIdx]}</div>
+            <div className="card-sub">{view === 'local' ? 'Each entity in its own functional currency' : 'Translated at FX rates'}</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Entity</th>
+              <th>Country</th>
+              <th>CCY</th>
+              <th className="num">Revenue</th>
+              <th className="num">Cost</th>
+              <th className="num">EBITDA</th>
+              <th className="num">Margin</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entityRows.map(r => (
+              <tr key={r.code}>
+                <td className="entity">{r.name}</td>
+                <td>{r.country}</td>
+                <td><span className="badge slate">{view === 'local' ? r.ccy : 'EUR'}</span></td>
+                <td className="num">{view === 'local' ? fmt(r.rev, r.ccy) : fmt(r.revEUR, 'EUR')}</td>
+                <td className="num">{view === 'local' ? fmt(r.cost, r.ccy) : fmt(r.costEUR, 'EUR')}</td>
+                <td className="num"><strong>{view === 'local' ? fmt(r.ebitda, r.ccy) : fmt(r.ebitdaEUR, 'EUR')}</strong></td>
+                <td className="num">{fmtPct(r.margin)}</td>
+              </tr>
+            ))}
+            <tr style={{background: 'var(--parchment-2)', fontWeight: 600}}>
+              <td colSpan={3} className="entity">GROUP CONSOLIDATED (EUR)</td>
+              <td className="num">{fmt(totalRevEUR)}</td>
+              <td className="num">{fmt(totalCostEUR)}</td>
+              <td className="num">{fmt(totalEbitdaEUR)}</td>
+              <td className="num">{fmtPct(totalEbitdaEUR/totalRevEUR)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-title">12-month trend · group EUR</div>
+          <div className="card-sub">Revenue growth driven by FR-SAS and corridor expansion</div>
+          <ResponsiveContainer width="100%" height={250}>
+            <AreaChart data={trendData}>
+              <defs>
+                <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#E7553A" stopOpacity={0.3}/>
+                  <stop offset="100%" stopColor="#E7553A" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="rgba(11,20,38,0.08)" vertical={false} />
+              <XAxis dataKey="month" stroke="#6B7A91" style={{fontSize:11}} />
+              <YAxis stroke="#6B7A91" style={{fontSize:11}} tickFormatter={fmt} />
+              <Tooltip contentStyle={{background:'#0B1426',border:'none',color:'#F5F0E6',fontSize:12}} formatter={(v)=>fmt(v)} />
+              <Area type="monotone" dataKey="revenue" stroke="#E7553A" strokeWidth={2} fill="url(#revGrad)" />
+              <Line type="monotone" dataKey="ebitda" stroke="#0B1426" strokeWidth={1.5} dot={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Revenue mix by entity</div>
+          <div className="card-sub">Where the topline lives</div>
+          <ResponsiveContainer width="100%" height={250}>
+            <PieChart>
+              <Pie data={entityShare} dataKey="value" cx="50%" cy="50%" outerRadius={80} innerRadius={45} paddingAngle={2}>
+                {entityShare.map((e,i) => <Cell key={i} fill={COLORS[i]} />)}
+              </Pie>
+              <Tooltip formatter={(v)=>fmt(v)} contentStyle={{background:'#0B1426',border:'none',color:'#F5F0E6',fontSize:12}} />
+              <Legend wrapperStyle={{fontSize:11}} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MODULE 02 — CASH & RUNWAY
+// ============================================================
+function CashModule() {
+  const [scenario, setScenario] = useState('base');
+  const [burnAdj, setBurnAdj] = useState(0);
+  const [revAdj, setRevAdj] = useState(0);
+
+  const baseMonthlyRev = 1_580_000;
+  const baseMonthlyCost = 1_420_000;
+
+  const scenarios = {
+    optimistic: { revMul: 1.15, costMul: 0.98, label: 'Optimistic',  sub: 'New corridor live + cost discipline' },
+    base:       { revMul: 1.00, costMul: 1.00, label: 'Base',         sub: 'Current run-rate continues' },
+    stress:     { revMul: 0.82, costMul: 1.06, label: 'Stress',       sub: 'Corridor regulatory delay + FX shock' },
+  };
+  const s = scenarios[scenario];
+
+  const projected = Array.from({length: 24}, (_,i) => {
+    const month = i + 1;
+    const rev = baseMonthlyRev * s.revMul * (1 + 0.03*i + revAdj/100);
+    const cost = baseMonthlyCost * s.costMul * (1 + 0.025*i + burnAdj/100);
+    const burn = cost - rev;
+    return { month: `M+${month}`, idx: month, revenue: Math.round(rev), cost: Math.round(cost), burn: Math.round(burn) };
+  });
+
+  let cash = CASH_START;
+  const runwayData = projected.map(p => {
+    cash -= p.burn;
+    return { ...p, cash: Math.round(cash) };
+  });
+
+  const breakEvenMonth = projected.findIndex(p => p.burn <= 0);
+  const runwayMonth = runwayData.findIndex(r => r.cash < 0);
+  const runway = runwayMonth === -1 ? '24+ months' : `${runwayMonth} months`;
+
+  return (
+    <div className="section">
+      <div className="module-id">// module 02</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// liquidity · forecasting</div>
+          <h2>Cash flow & runway model</h2>
+        </div>
+        <div className="section-desc">
+          Three scenarios. Burn and revenue dials on top. Runway curve recalculates live. The kind of thing a CEO asks for at 10pm before a board meeting.
+        </div>
+      </div>
+
+      <div className="scenario-row">
+        {Object.entries(scenarios).map(([k, v]) => (
+          <button
+            key={k}
+            className={`scenario-btn ${scenario === k ? 'active' : ''}`}
+            onClick={()=>setScenario(k)}
+          >
+            <div className="scenario-btn-label">{v.label}</div>
+            <div className="scenario-btn-sub">{v.sub}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi">
+          <div className="kpi-label">Starting cash</div>
+          <div className="kpi-value">{fmt(CASH_START)}</div>
+          <div className="kpi-sub">Group consolidated EUR</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Runway ({scenario})</div>
+          <div className="kpi-value">{runway}</div>
+          <div className="kpi-sub">{runwayMonth === -1 ? 'No depletion in horizon' : `Depletion in M+${runwayMonth}`}</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Break-even month</div>
+          <div className="kpi-value">{breakEvenMonth === -1 ? '—' : `M+${breakEvenMonth+1}`}</div>
+          <div className="kpi-sub">First month with positive cashflow</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Avg monthly burn</div>
+          <div className="kpi-value">{fmt(projected.slice(0,6).reduce((s,p)=>s+Math.max(0,p.burn),0)/6)}</div>
+          <div className="kpi-sub">Next 6 months · {scenario}</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div>
+            <div className="card-title">Live dials</div>
+            <div className="card-sub">Adjust to test sensitivities — runway recalculates instantly</div>
+          </div>
+        </div>
+        <div className="control-row">
+          <span className="control-label">Revenue adjustment</span>
+          <input type="range" min="-25" max="25" step="1" value={revAdj} onChange={e=>setRevAdj(+e.target.value)} />
+          <span className="control-value">{revAdj > 0 ? '+' : ''}{revAdj}%</span>
+        </div>
+        <div className="control-row">
+          <span className="control-label">Cost adjustment</span>
+          <input type="range" min="-15" max="25" step="1" value={burnAdj} onChange={e=>setBurnAdj(+e.target.value)} />
+          <span className="control-value">{burnAdj > 0 ? '+' : ''}{burnAdj}%</span>
+        </div>
+      </div>
+
+      <div className="grid-2-1">
+        <div className="card">
+          <div className="card-title">Cash trajectory · 24 months</div>
+          <div className="card-sub">{scenarios[scenario].label} scenario</div>
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart data={runwayData}>
+              <defs>
+                <linearGradient id="cashGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0B1426" stopOpacity={0.25}/>
+                  <stop offset="100%" stopColor="#0B1426" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="rgba(11,20,38,0.08)" vertical={false} />
+              <XAxis dataKey="month" stroke="#6B7A91" style={{fontSize:10}} />
+              <YAxis stroke="#6B7A91" style={{fontSize:11}} tickFormatter={fmt} />
+              <Tooltip contentStyle={{background:'#0B1426',border:'none',color:'#F5F0E6',fontSize:12}} formatter={(v)=>fmt(v)} />
+              <ReferenceLine y={0} stroke="#E7553A" strokeDasharray="4 4" />
+              <Area type="monotone" dataKey="cash" stroke="#0B1426" strokeWidth={2.5} fill="url(#cashGrad)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Monthly burn</div>
+          <div className="card-sub">Positive = cash out</div>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={runwayData.slice(0,12)}>
+              <CartesianGrid stroke="rgba(11,20,38,0.08)" vertical={false} />
+              <XAxis dataKey="month" stroke="#6B7A91" style={{fontSize:9}} />
+              <YAxis stroke="#6B7A91" style={{fontSize:10}} tickFormatter={fmt} />
+              <Tooltip contentStyle={{background:'#0B1426',border:'none',color:'#F5F0E6',fontSize:12}} formatter={(v)=>fmt(v)} />
+              <ReferenceLine y={0} stroke="#0B1426" />
+              <Bar dataKey="burn">
+                {runwayData.slice(0,12).map((d,i) => (
+                  <Cell key={i} fill={d.burn > 0 ? '#E7553A' : '#7A9070'} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MODULE 03 — VARIANCE
+// ============================================================
+function VarianceModule() {
+  // Last actual month vs budget
+  const lastIdx = PL_DATA.length - 1;
+  const actuals = ENTITIES.map(e => {
+    const actRev = PL_DATA[lastIdx][`${e.code}-rev`];
+    const actCost = PL_DATA[lastIdx][`${e.code}-cost`];
+    const budRev = actRev * (e.code === 'FR-SAS' ? 0.94 : e.code === 'AF-SA' ? 1.08 : 0.98);
+    const budCost = actCost * (e.code === 'CA-INC' ? 0.93 : e.code === 'US-LLC' ? 1.05 : 0.99);
+    return { entity: e.name, code: e.code, ccy: e.ccy,
+      budRev: Math.round(budRev), actRev,
+      budCost: Math.round(budCost), actCost,
+      revVar: actRev - budRev,
+      revVarPct: (actRev - budRev)/budRev,
+      costVar: actCost - budCost,
+      costVarPct: (actCost - budCost)/budCost,
+    };
+  });
+
+  const commentary = {
+    'FR-SAS': 'Revenue ↑ 6.4% vs budget — FR-SN corridor outperformed on diaspora seasonality (Ramadan / Easter remittance peak). Cost broadly on plan.',
+    'CA-INC': 'Revenue ↓ 2.0% — slower CA-HT pickup post-launch; cost favourable on later FTE start dates. Watch H2 catch-up.',
+    'US-LLC': 'Revenue ↓ 2.0% with cost +5.0% — sponsor-bank fees re-priced; renegotiation underway. Net unfavourable.',
+    'AF-SA':  'Revenue ↑ 8.0% — local OTC volume above plan. Cost broadly stable. Margin expansion warrants reinvestment review.',
+  };
+
+  return (
+    <div className="section">
+      <div className="module-id">// module 03</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// variance · explainability</div>
+          <h2>Budget vs actual — with commentary</h2>
+        </div>
+        <div className="section-desc">
+          Numbers without narrative are noise. Each variance carries a one-line explanation written for the CEO and the board, not for the auditor.
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Variance · current month, by entity</div>
+        <div className="card-sub">Local currency · favourable / unfavourable shaded</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Entity</th>
+              <th className="num">Budget Rev</th>
+              <th className="num">Actual Rev</th>
+              <th className="num">Var</th>
+              <th className="num">Var %</th>
+              <th className="num">Budget Cost</th>
+              <th className="num">Actual Cost</th>
+              <th className="num">Var</th>
+              <th className="num">Var %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {actuals.map(r => (
+              <tr key={r.code}>
+                <td className="entity">{r.entity}</td>
+                <td className="num">{fmt(r.budRev, r.ccy)}</td>
+                <td className="num">{fmt(r.actRev, r.ccy)}</td>
+                <td className={`num var-cell ${r.revVar>=0 ? 'var-pos' : 'var-neg'}`}>{r.revVar>=0?'+':''}{fmt(r.revVar, r.ccy)}</td>
+                <td className={`num var-cell ${r.revVarPct>=0 ? 'var-pos' : 'var-neg'}`}>{r.revVarPct>=0?'+':''}{fmtPct(r.revVarPct)}</td>
+                <td className="num">{fmt(r.budCost, r.ccy)}</td>
+                <td className="num">{fmt(r.actCost, r.ccy)}</td>
+                <td className={`num var-cell ${r.costVar<=0 ? 'var-pos' : 'var-neg'}`}>{r.costVar>=0?'+':''}{fmt(r.costVar, r.ccy)}</td>
+                <td className={`num var-cell ${r.costVarPct<=0 ? 'var-pos' : 'var-neg'}`}>{r.costVarPct>=0?'+':''}{fmtPct(r.costVarPct)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Commentary · what moved and why</div>
+        <div className="card-sub">The conversation, not just the numbers</div>
+        <div style={{display:'grid', gap: 14}}>
+          {actuals.map(r => (
+            <div key={r.code} style={{display: 'grid', gridTemplateColumns: '160px 1fr', gap: 20, padding: 14, borderLeft: '2px solid var(--coral)', background: 'var(--parchment-2)'}}>
+              <div>
+                <div style={{fontFamily:'Fraunces, serif', fontSize:16, fontWeight:500}}>{r.entity}</div>
+                <div style={{fontSize:11, color:'var(--slate)', textTransform:'uppercase', letterSpacing:'0.1em', marginTop:4}}>{r.code} · {r.ccy}</div>
+              </div>
+              <div style={{fontSize:13, lineHeight:1.6, color:'var(--ink-3)'}}>{commentary[r.code]}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MODULE 04 — CORRIDOR UNIT ECONOMICS
+// ============================================================
+function CorridorModule() {
+  const [selected, setSelected] = useState(CORRIDORS[0].id);
+  const sel = CORRIDORS.find(c => c.id === selected);
+
+  const corridorMetrics = CORRIDORS.map(c => {
+    const grossRev = c.volume * c.take_rate;
+    const fxRev = c.volume * c.fx_margin;
+    const totalRev = grossRev + fxRev;
+    const totalCost = c.txns * c.cost_per_txn;
+    const contribution = totalRev - totalCost;
+    const margin = contribution / totalRev;
+    const avgTicket = c.volume / c.txns;
+    return { ...c, grossRev, fxRev, totalRev, totalCost, contribution, margin, avgTicket };
+  });
+
+  const selM = corridorMetrics.find(c => c.id === selected);
+  const sortedByContribution = [...corridorMetrics].sort((a,b) => b.contribution - a.contribution);
+
+  return (
+    <div className="section">
+      <div className="module-id">// module 04</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// fintech-specific</div>
+          <h2>Corridor unit economics</h2>
+        </div>
+        <div className="section-desc">
+          The unit of analysis is the corridor, not the customer. Take rate + FX margin minus cost-per-txn. This is where you find out which corridors are paying for the others.
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">All corridors · contribution waterfall</div>
+        <div className="card-sub">Monthly contribution after direct cost</div>
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={sortedByContribution} layout="vertical" margin={{left: 80}}>
+            <CartesianGrid stroke="rgba(11,20,38,0.08)" horizontal={false} />
+            <XAxis type="number" stroke="#6B7A91" style={{fontSize:11}} tickFormatter={fmt}/>
+            <YAxis dataKey="id" type="category" stroke="#6B7A91" style={{fontSize:11}} />
+            <Tooltip contentStyle={{background:'#0B1426',border:'none',color:'#F5F0E6',fontSize:12}} formatter={(v)=>fmt(v)} />
+            <Bar dataKey="contribution" fill="#E7553A" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="grid-1-2">
+        <div>
+          <div style={{fontFamily:'Fraunces,serif', fontSize:18, fontWeight:500, marginBottom:12}}>Corridors</div>
+          <div style={{display:'grid', gap:8}}>
+            {corridorMetrics.map(c => (
+              <div
+                key={c.id}
+                onClick={()=>setSelected(c.id)}
+                style={{
+                  padding: '12px 14px',
+                  border: '1px solid var(--line)',
+                  background: selected === c.id ? 'rgba(231,85,58,0.06)' : 'var(--bone)',
+                  borderColor: selected === c.id ? 'var(--coral)' : 'var(--line)',
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom: 4}}>
+                  <span style={{fontWeight: 500, fontSize: 13}}>{c.from} → {c.to}</span>
+                  <span className={`badge ${c.status === 'live' ? 'green' : 'amber'}`}>{c.status}</span>
+                </div>
+                <div className="mono" style={{fontSize:11, color:'var(--slate)'}}>
+                  {c.ccy_pair} · {fmt(c.volume)} vol
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-head">
+            <div>
+              <div className="card-title">{selM.from} → {selM.to}</div>
+              <div className="card-sub">{selM.ccy_pair} · {selM.txns.toLocaleString()} txns / month · {fmt(selM.avgTicket)} avg ticket</div>
+            </div>
+            <span className={`badge ${selM.status === 'live' ? 'green' : 'amber'}`}>{selM.status}</span>
+          </div>
+
+          <div className="kpi-grid" style={{marginBottom: 20, gridTemplateColumns: 'repeat(3,1fr)'}}>
+            <div className="kpi">
+              <div className="kpi-label">Volume</div>
+              <div className="kpi-value">{fmt(selM.volume)}</div>
+              <div className="kpi-sub">processed / month</div>
+            </div>
+            <div className="kpi">
+              <div className="kpi-label">Total revenue</div>
+              <div className="kpi-value">{fmt(selM.totalRev)}</div>
+              <div className="kpi-sub">{fmtPct(selM.take_rate)} take + {fmtPct(selM.fx_margin)} FX</div>
+            </div>
+            <div className="kpi">
+              <div className="kpi-label">Contribution</div>
+              <div className="kpi-value">{fmt(selM.contribution)}</div>
+              <div className={`kpi-delta ${selM.margin > 0.4 ? 'up' : 'down'}`}>
+                Margin {fmtPct(selM.margin)}
+              </div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th className="num">Amount (EUR-eq)</th>
+                <th className="num">% of revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Take rate revenue</td><td className="num">{fmt(selM.grossRev)}</td><td className="num">{fmtPct(selM.grossRev/selM.totalRev)}</td></tr>
+              <tr><td>FX margin revenue</td><td className="num">{fmt(selM.fxRev)}</td><td className="num">{fmtPct(selM.fxRev/selM.totalRev)}</td></tr>
+              <tr style={{fontWeight: 600, background: 'var(--parchment-2)'}}><td>Total revenue</td><td className="num">{fmt(selM.totalRev)}</td><td className="num">100%</td></tr>
+              <tr><td>Direct cost (banking, FX, KYC)</td><td className="num var-neg">({fmt(selM.totalCost)})</td><td className="num">{fmtPct(selM.totalCost/selM.totalRev)}</td></tr>
+              <tr style={{fontWeight: 600, background: 'var(--parchment-2)'}}><td>Contribution margin</td><td className="num"><strong>{fmt(selM.contribution)}</strong></td><td className="num"><strong>{fmtPct(selM.margin)}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MODULE 05 — COST MODEL
+// ============================================================
+function CostModule() {
+  // Build EUR view of cost categories
+  const data = COST_CATEGORIES.map(c => {
+    const fr = c['FR-SAS'];
+    const ca = c['CA-INC'] * FX.CAD;
+    const us = c['US-LLC'] * FX.USD;
+    const af = c['AF-SA']  * FX.XOF;
+    const total = fr + ca + us + af;
+    return { cat: c.cat, FR: Math.round(fr), CA: Math.round(ca), US: Math.round(us), AF: Math.round(af), total: Math.round(total) };
+  });
+  const grandTotal = data.reduce((s,d) => s + d.total, 0);
+
+  return (
+    <div className="section">
+      <div className="module-id">// module 05</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// cost build · transparent</div>
+          <h2>Cost model</h2>
+        </div>
+        <div className="section-desc">
+          Built bottom-up by category and entity. Fintech cost looks different from SaaS cost — banking and compliance carry weight that headcount does not.
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Cost stack · EUR-equivalent, current month</div>
+        <div className="card-sub">Each category broken out by entity</div>
+        <ResponsiveContainer width="100%" height={320}>
+          <BarChart data={data}>
+            <CartesianGrid stroke="rgba(11,20,38,0.08)" vertical={false} />
+            <XAxis dataKey="cat" stroke="#6B7A91" style={{fontSize:11}} />
+            <YAxis stroke="#6B7A91" style={{fontSize:11}} tickFormatter={fmt} />
+            <Tooltip contentStyle={{background:'#0B1426',border:'none',color:'#F5F0E6',fontSize:12}} formatter={(v)=>fmt(v)} />
+            <Legend wrapperStyle={{fontSize:11}} />
+            <Bar dataKey="FR" stackId="a" name="FR-SAS" fill="#0B1426" />
+            <Bar dataKey="CA" stackId="a" name="CA-INC" fill="#E7553A" />
+            <Bar dataKey="US" stackId="a" name="US-LLC" fill="#C9A961" />
+            <Bar dataKey="AF" stackId="a" name="AF-SA"  fill="#7A9070" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Detail table</div>
+        <div className="card-sub">Full breakdown · all values in EUR</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th className="num">FR-SAS</th>
+              <th className="num">CA-INC</th>
+              <th className="num">US-LLC</th>
+              <th className="num">AF-SA</th>
+              <th className="num">Total</th>
+              <th className="num">% of cost base</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map(d => (
+              <tr key={d.cat}>
+                <td className="entity">{d.cat}</td>
+                <td className="num">{fmt(d.FR)}</td>
+                <td className="num">{fmt(d.CA)}</td>
+                <td className="num">{fmt(d.US)}</td>
+                <td className="num">{fmt(d.AF)}</td>
+                <td className="num"><strong>{fmt(d.total)}</strong></td>
+                <td className="num">{fmtPct(d.total / grandTotal)}</td>
+              </tr>
+            ))}
+            <tr style={{fontWeight:600, background:'var(--parchment-2)'}}>
+              <td>TOTAL</td>
+              <td className="num">{fmt(data.reduce((s,d)=>s+d.FR,0))}</td>
+              <td className="num">{fmt(data.reduce((s,d)=>s+d.CA,0))}</td>
+              <td className="num">{fmt(data.reduce((s,d)=>s+d.US,0))}</td>
+              <td className="num">{fmt(data.reduce((s,d)=>s+d.AF,0))}</td>
+              <td className="num">{fmt(grandTotal)}</td>
+              <td className="num">100%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MODULE 06 — DAILY OPS
+// ============================================================
+function OpsModule() {
+  const totalAP_EUR = PAYABLES.reduce((s,p) => {
+    const rate = { EUR:1, USD:FX.USD, GBP:1.17, CAD:FX.CAD, XOF:FX.XOF }[p.ccy] || 1;
+    return s + p.amount * rate;
+  }, 0);
+  const totalPayroll_EUR = PAYROLL_DEEL.reduce((s,p) => {
+    const rate = { EUR:1, USD:FX.USD, CAD:FX.CAD, XOF:FX.XOF }[p.ccy] || 1;
+    return s + p.total * rate;
+  }, 0);
+  const totalCash_EUR = BANKS.reduce((s,b) => {
+    const rate = { EUR:1, USD:FX.USD, CAD:FX.CAD, XOF:FX.XOF }[b.ccy] || 1;
+    return s + b.balance * rate;
+  }, 0);
+
+  return (
+    <div className="section">
+      <div className="module-id">// module 06</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// hands-on · daily</div>
+          <h2>Daily operations</h2>
+        </div>
+        <div className="section-desc">
+          AP payments, Deel payroll, multi-bank cash position. The "execution" half of the role: what the JD calls hands-on.
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi">
+          <div className="kpi-label">Cash on hand</div>
+          <div className="kpi-value">{fmt(totalCash_EUR)}</div>
+          <div className="kpi-sub">Across {BANKS.length} banks · {ENTITIES.length} entities</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">AP this week</div>
+          <div className="kpi-value">{fmt(totalAP_EUR)}</div>
+          <div className="kpi-sub">{PAYABLES.length} invoices scheduled</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Monthly payroll · Deel</div>
+          <div className="kpi-value">{fmt(totalPayroll_EUR)}</div>
+          <div className="kpi-sub">{PAYROLL_DEEL.reduce((s,p)=>s+p.count,0)} headcount</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Days payable outstanding</div>
+          <div className="kpi-value">28d</div>
+          <div className="kpi-sub">vs 32d target</div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-title">AP queue · this week</div>
+          <div className="card-sub">Scheduled, pending review, and held for query</div>
+          <table>
+            <thead>
+              <tr><th>Vendor</th><th>Entity</th><th className="num">Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {PAYABLES.map((p,i) => (
+                <tr key={i}>
+                  <td>{p.vendor}</td>
+                  <td><span className="badge slate">{p.entity}</span></td>
+                  <td className="num">{fmt(p.amount, p.ccy)}</td>
+                  <td><span className={`badge ${p.status==='scheduled'?'green':p.status==='pending'?'amber':'slate'}`}>{p.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Deel payroll snapshot</div>
+          <div className="card-sub">By entity · gross + employer charges</div>
+          <table>
+            <thead>
+              <tr><th>Entity</th><th className="num">Headcount</th><th className="num">Gross</th><th className="num">Employer</th><th className="num">Total</th></tr>
+            </thead>
+            <tbody>
+              {PAYROLL_DEEL.map((p,i) => (
+                <tr key={i}>
+                  <td><span className="badge slate">{p.entity}</span></td>
+                  <td className="num">{p.count}</td>
+                  <td className="num">{fmt(p.gross, p.ccy)}</td>
+                  <td className="num">{fmt(p.employer, p.ccy)}</td>
+                  <td className="num"><strong>{fmt(p.total, p.ccy)}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Banking footprint</div>
+        <div className="card-sub">Multi-currency cash position by bank</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bank</th>
+              <th>Entities</th>
+              <th>Tier</th>
+              <th className="num">Local balance</th>
+              <th className="num">EUR-eq</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BANKS.map((b,i) => {
+              const rate = { EUR:1, USD:FX.USD, CAD:FX.CAD, XOF:FX.XOF }[b.ccy] || 1;
+              return (
+                <tr key={i}>
+                  <td className="entity">{b.name}</td>
+                  <td>{b.entities.join(' · ')}</td>
+                  <td><span className={`badge ${b.tier==='primary'?'green':b.tier==='secondary'?'amber':'slate'}`}>{b.tier}</span></td>
+                  <td className="num">{fmt(b.balance, b.ccy)}</td>
+                  <td className="num">{fmt(b.balance * rate)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MODULE 07 — REGULATORY LENS
+// ============================================================
+function RegModule() {
+  return (
+    <div className="section">
+      <div className="module-id">// module 07</div>
+      <div className="section-head">
+        <div>
+          <div className="section-eyebrow">// regulatory · multi-jurisdiction</div>
+          <h2>Regulatory & compliance lens</h2>
+        </div>
+        <div className="section-desc">
+          A finance lead at a cross-border fintech is not the regulatory officer — but they need to know enough to budget for compliance, time the filings, and not get blindsided.
+        </div>
+      </div>
+
+      <div className="kpi-grid" style={{gridTemplateColumns:'repeat(3, 1fr)'}}>
+        <div className="kpi">
+          <div className="kpi-label">Active jurisdictions</div>
+          <div className="kpi-value">5</div>
+          <div className="kpi-sub">FR · EU · CA · US · WAEMU</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Filings on track (current Q)</div>
+          <div className="kpi-value">11 / 13</div>
+          <div className="kpi-sub">2 with action items</div>
+        </div>
+        <div className="kpi">
+          <div className="kpi-label">Compliance budget · annual</div>
+          <div className="kpi-value">{fmt(348_000)}</div>
+          <div className="kpi-sub">~9% of OpEx</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Regulatory items by jurisdiction</div>
+        <div className="card-sub">What's compliant, what to monitor, what needs action</div>
+        {REG_ITEMS.map((r,i) => (
+          <div key={i} className="reg-card">
+            <div className="reg-card-head">
+              <div>
+                <div className="reg-title">{r.title}</div>
+                <div className="reg-jur">{r.jur}</div>
+              </div>
+              <span className={`badge ${r.status==='compliant'?'green':r.status==='monitor'?'amber':'red'}`}>{r.status}</span>
+            </div>
+            <div className="reg-body">{r.body}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card">
+        <div className="card-title">A note on scope</div>
+        <div className="card-sub">Where finance ends and compliance begins</div>
+        <p style={{fontSize:14, lineHeight:1.7, color:'var(--ink-3)'}}>
+          The Head of Finance is not the MLRO. The point of this lens is not to do compliance work — it is to make sure compliance is <em>budgeted, scheduled, and visible at the board level</em>. The numbers here feed directly into the cost model (Module 05) and the variance commentary (Module 03). When AMLA stand-up costs land, they don't surprise anyone. That is the job.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// APP
+// ============================================================
+function App() {
+  const [active, setActive] = useState('overview');
+
+  // Scroll to top on route change
+  useEffect(() => { window.scrollTo({top:0, behavior:'smooth'}); }, [active]);
+
+  let content;
+  switch (active) {
+    case 'pl':       content = <PLModule />; break;
+    case 'cash':     content = <CashModule />; break;
+    case 'variance': content = <VarianceModule />; break;
+    case 'corridor': content = <CorridorModule />; break;
+    case 'cost':     content = <CostModule />; break;
+    case 'ops':      content = <OpsModule />; break;
+    case 'reg':      content = <RegModule />; break;
+    default:         content = <Overview setActive={setActive} />;
+  }
+
+  return (
+    <div className="app">
+      <Sidebar active={active} setActive={setActive} />
+      <main className="main">
+        {content}
+        <div className="footer-note">
+          <h3>Built before the conversation, not during.</h3>
+          <p>
+            FintechIQ is a working FP&A platform — modelled on the realities of running finance for a cross-border payments business across France, Canada, the US, and West Africa. Four entities, four currencies, eight corridors, one consolidated view. The seven modules map directly to the responsibilities of a Head of Finance role: FP&A modelling, multi-entity reporting, daily operations, and a regulatory lens.
+          </p>
+          <p>
+            Saranne Ndamba — saranne.ndamba@outlook.com — Johannesburg, available immediately for Paris.
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
